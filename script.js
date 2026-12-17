@@ -195,7 +195,7 @@ if (typeof modal.showModal === 'function') {
   async function loadSegments(media, signal, start) {
     const buffer = media.addSourceBuffer(mime);
     async function append(name) {
-      const r = await fetch(stream + name, {signal});
+      const r = await fetch(stream + name + '?v=narrated', {signal});
       if (!r.ok) throw new Error('Missing film segment');
       const bytes = await r.arrayBuffer();
       if (signal.aborted) return;
@@ -245,7 +245,7 @@ if (typeof modal.showModal === 'function') {
       url = URL.createObjectURL(media);
       film.src = url;
     } else {
-      film.src = hd ? stream + 'continuation.m3u8' : watch.href + '?v=48';
+      film.src = hd ? stream + 'continuation.m3u8?v=narrated' : watch.href + '?v=narrated';
       if (start) film.addEventListener('loadedmetadata', () => {
         film.currentTime = start;
       },{once:true,signal});

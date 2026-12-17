@@ -76,6 +76,13 @@ class ResearchTests(unittest.TestCase):
             return [line for line in (assets/name).read_text().splitlines() if ' --> ' in line]
         self.assertEqual(timing('zh.vtt'),timing('overview.vtt'))
         self.assertEqual(len(timing('zh.vtt')),12)
+    def test_narrated_film_subtitles(self):
+        self.assertIn('English narration, music and stereo effects',build())
+        cues=(ROOT/'assets/overview.vtt').read_text().strip().split('\n\n')[1:]
+        self.assertEqual(cues[0].splitlines()[-1],'What if the best memory interface was already there?')
+        self.assertIn('read and write files in Bash',cues[1])
+        self.assertIn('Reinforcement learning',cues[8])
+        self.assertTrue(cues[-1].endswith('This is Coding Agent Memory Post-training.'))
     def test_tool_comparison_uses_same_base_results(self):
         scores={row[0]:row[-1] for row in self.d['main']['rows']}
         self.assertIn(f"+{scores['CAMG-RL']-scores['AgeMem']:.1f} pp",build())

@@ -95,8 +95,15 @@ the 3D profile are visual motifs. The 48-second [CONTINUATION.md](assets/camg-rl
 follows the Scrapy training episode in Figure 5. One file carries a patch
 and a verification plan through a context reset. The final scene traces
 the reward back to the model. The 3D animation uses the same CC0 mesh,
-original stereo sound effects, [English subtitles](assets/overview.vtt)
-and [Chinese subtitles](assets/zh.vtt).
+four lines of spoken English synthesized locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M),
+stereo sound effects, [English subtitles](assets/overview.vtt) and
+[Chinese subtitles](assets/zh.vtt).
+
+The music adapts J. S. Bach’s Prelude in C minor, BWV 847 from *The Well-Tempered Clavier*,
+Book I. The arrangement draws on bars 1–12 and the ending of bar 38 in the 1866
+Breitkopf & Härtel edition, checked against [Davide Castellone’s public-domain transcription](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550).
+The electronic instruments were rendered specifically for this cut. The opening
+figure stops at the reset and returns as the agent reads its note.
 
 The full film loads on demand. The [HD playlist](assets/film/continuation.m3u8)
 uses 24 two-second fMP4 segments at 2100 × 900. With a new encode, verify

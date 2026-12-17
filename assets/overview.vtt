@@ -1,37 +1,37 @@
 WEBVTT
 
-00:00:00.210 --> 00:00:04.180
-Pre-training teaches coding models to read and write files in Bash.
+00:00:00.420 --> 00:00:04.190
+What if the best memory interface was already there?
 
-00:00:04.450 --> 00:00:07.910
-Could those same commands give an agent memory?
+00:00:05.370 --> 00:00:10.280
+During pre-training, coding models learned to read and write files in Bash.
 
-00:00:08.080 --> 00:00:11.940
-CAMG-RL trains agents to decide what to save and when to read it.
+00:00:11.110 --> 00:00:14.810
+In one training run, the agent fixes a logging bug in Scrapy.
 
-00:00:12.210 --> 00:00:16.230
-The agent has patched Scrapy. Are responses being logged now?
+00:00:14.970 --> 00:00:16.600
+The patch is in. Does it work?
 
-00:00:16.540 --> 00:00:21.130
+00:00:16.830 --> 00:00:21.200
 Asked to save its progress, it records the fix and what to test.
 
-00:00:21.580 --> 00:00:23.390
+00:00:21.650 --> 00:00:23.350
 Then the context resets.
 
-00:00:25.070 --> 00:00:27.820
+00:00:25.070 --> 00:00:27.830
 The conversation is gone. The file remains.
 
-00:00:28.090 --> 00:00:30.210
-One command reads it back.
+00:00:28.100 --> 00:00:30.190
+One cat command reads it back.
 
-00:00:30.520 --> 00:00:34.600
-Following its note, the agent reruns the spider and checks the logs.
+00:00:30.460 --> 00:00:35.620
+Reinforcement learning teaches the agent what to save, and when to read it back.
 
-00:00:35.550 --> 00:00:37.790
-The fix passes the hidden tests.
+00:00:35.810 --> 00:00:38.160
+Passing the hidden tests earns the task reward.
 
-00:00:38.600 --> 00:00:42.980
-The same reward teaches the agent how to code and what to remember.
+00:00:38.750 --> 00:00:43.490
+Bash file operations worked best among the memory interfaces we tested.
 
-00:00:43.250 --> 00:00:47.300
-Of the memory interfaces we tested, Bash file operations worked best.
+00:00:43.940 --> 00:00:47.620
+This is Coding Agent Memory Post-training.
