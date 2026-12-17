@@ -56,6 +56,8 @@ nav a[aria-current]::after{position:absolute;content:"";left:0;right:0;bottom:.3
 .intro{margin-block:auto;padding:clamp(2rem,4vh,4.5rem) 0 clamp(2.65rem,6.5vh,6rem);width:max-content;max-width:100%}
 .byline{gap:1rem;font:400 .82rem/1.3 var(--mono);letter-spacing:.04em;color:#a9c5ec;margin-bottom:clamp(1.35rem,2vw,2.2rem)}
 .byline span{border-right:1px solid #8196ad77;padding-right:1rem;letter-spacing:.06em}
+.byline a{display:inline-flex;align-items:center;gap:.4em;color:#bad7ff;font:560 1.16em/1.3 InterTight,Arial,sans-serif;letter-spacing:.01em}
+.byline .line-icon{width:1em;height:1em;stroke-width:2}
 .byline a:hover{color:white}
 h1{font-size:clamp(4.6rem,min(7.04vw,11.9svh),8.8rem);font-weight:500;line-height:1.002;letter-spacing:-.035em;margin-left:-.032em;text-wrap:nowrap}
 .intro p{color:#bac5d8;font-size:clamp(1.1rem,1.39vw,1.42rem);line-height:1.52;letter-spacing:.002em;margin:clamp(1.35rem,3.3vh,2.3rem) 0 0;max-width:min(34vw,25em);text-wrap:pretty}

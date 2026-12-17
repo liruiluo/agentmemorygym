@@ -14,6 +14,18 @@ class ResearchTests(unittest.TestCase):
         self.assertIn('v2',self.d['sources']['paper']['url'])
         self.assertIn('Table 2',self.d['main']['reference'])
         self.assertFalse(self.d['sources']['additional']['independently_run_verified'])
+    def test_conference_citation(self):
+        page=build()
+        forum='https://openreview.net/forum?id=wc1mFO47j4'
+        bib=(ROOT/'assets/camp.bib').read_text(encoding='utf-8').strip()
+        self.assertIn(f'href="{forum}">Accepted at ICLR 2027',page)
+        self.assertIn('href="assets/camp.bib" download',page)
+        self.assertIn(f'<pre id="citation-text">{bib}</pre>',page)
+        self.assertIn(bib,(ROOT/'README.md').read_text(encoding='utf-8'))
+        self.assertTrue(bib.startswith('@inproceedings{luo2027coding,'))
+        self.assertIn('year={2027}',bib)
+        self.assertIn('url={'+forum+'}',bib)
+        self.assertIn(self.d['project']+': '+self.d['subtitle'],bib)
     def test_robustness_is_already_published(self):
         self.assertEqual(self.d['robustness']['source'],'paper')
         self.assertIn('Appendix D.8',self.d['robustness']['reference'])

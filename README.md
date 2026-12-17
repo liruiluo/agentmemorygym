@@ -1,11 +1,30 @@
 # Coding Agent Memory Post-training
 
+**[Accepted at ICLR 2027](https://openreview.net/forum?id=wc1mFO47j4)** · [Download BibTeX](https://liruiluo.github.io/agentmemorygym/assets/camp.bib)
+
 The public **CAMP V1 / CAMG-RL** research page and editable 17-slide talk.
 
 - [Website](https://liruiluo.github.io/agentmemorygym/)
 - [Paper and version history](https://arxiv.org/abs/2609.34422)
 - [Slides PDF](https://liruiluo.github.io/agentmemorygym/assets/slides/coding-agent-memory-post-training-slides.pdf) · [Editable PowerPoint](https://liruiluo.github.io/agentmemorygym/assets/slides/coding-agent-memory-post-training-slides.pptx)
 - [Shared code repository](https://github.com/jd-opensource/CodingAgentMemoryGym)
+
+<details>
+<summary>Cite CAMP</summary>
+
+```bibtex
+@inproceedings{luo2027coding,
+  title={Coding Agent Memory Post-training: Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning},
+  author={Luo, Lirui and Mao, Kelong and Xia, Heming and Li, Rongqing and
+          Yang, Xinwei and Chen, Luyu and Wong, Kieran and Guo, Yudong and
+          Wang, Xinrui and Zhu, Jiayin and Gu, Simiu and Xu, Sulong and Fang, Cong},
+  booktitle={The Fifteenth International Conference on Learning Representations},
+  year={2027},
+  url={https://openreview.net/forum?id=wc1mFO47j4}
+}
+```
+
+</details>
 
 ## Build and check
 
@@ -47,6 +66,7 @@ scientific boundaries. Displayed paper averages are retained rather than recompu
 from rounded environment values.
 
 - `scripts/site.template.html` + `build_website.py`: semantic, responsive static page.
+- [`assets/camp.bib`](assets/camp.bib) supplies the downloadable citation and the site's Copy BibTeX button.
 - `scripts/build_slides.py` + `slide_story.py`: the story order, chapter trail, native editable charts and text, plus speaker notes.
 - `slides/figure-assets.json`: exact hashes of the three original paper figures and the focused crop rectangles used in Background and Environments. Five placements use pictures in PPTX and original vectors in PDF.
 - `slides/illustration-assets.json`: the GPT-image-2 memory-underuse image, prompt and generation metadata. This one asset remains raster in both formats; other text and charts are editable native content.

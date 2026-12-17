@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050810">
-<title>{{TITLE}} · CAMG-RL</title>
+<title>{{TITLE}} · {{VENUE}}</title>
 <meta name="description" content="CAMG-RL builds on the Bash file operations coding models already know. Reinforcement learning teaches agents what to store, retrieve and use on long tasks.">
-<meta property="og:title" content="{{TITLE}} · CAMG-RL">
+<meta property="og:title" content="{{TITLE}} · {{VENUE}}">
 <meta property="og:description" content="Why use Bash for memory? Reinforcement learning turns pre-trained file skills into long-horizon memory.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://liruiluo.github.io/agentmemorygym/">
@@ -59,7 +59,10 @@
     </div>
     <div class="shell hero-inner">
       <div class="intro">
-        <div class="byline"><span>{{ORG}}</span><a href="{{PAPER}}">arXiv:2609.34422</a></div>
+        <div class="byline">
+          <span>{{ORG}}</span>
+          <a href="{{OPENREVIEW}}">Accepted at {{VENUE}}<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </div>
         <h1 id="project" aria-label="{{TITLE}}">Coding Agent<br> Memory<br> Post-training</h1>
         <p>Coding models already know how to read and write files in Bash. CAMG-RL uses reinforcement learning to turn that pre-trained skill into long-horizon memory.</p>
         <div class="actions">
@@ -276,17 +279,18 @@
       <p class="paper-authors">{{AUTHORS}}</p>
       <p>{{ORG}}</p>
       <div class="resources-list">
-        <a href="{{PAPER}}">Paper <span>arXiv</span></a>
+        <a href="{{OPENREVIEW}}">{{VENUE}} <span>OpenReview</span></a>
+        <a href="{{PAPER}}">Paper <span>arXiv:2609.34422</span></a>
         <a href="assets/slides/coding-agent-memory-post-training-slides.pdf">Slides <span>PDF</span></a>
         <a href="assets/slides/coding-agent-memory-post-training-slides.pptx">Editable slides <span>PPTX</span></a>
         <a href="{{CODE}}">Code <span>GitHub</span></a>
+        <a href="assets/camp.bib" download>Download citation <span>BibTeX</span></a>
       </div>
-<details class="citation"><summary>Cite this work</summary><pre id="citation-text">@article{luo2026coding,
-  title={Coding Agent Memory Post-training: Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning},
-  author={Luo, Lirui and Mao, Kelong and Xia, Heming and Li, Rongqing and Yang, Xinwei and Chen, Luyu and Wong, Kieran and Guo, Yudong and Wang, Xinrui and Zhu, Jiayin and Gu, Simiu and Xu, Sulong and Fang, Cong},
-  journal={arXiv preprint arXiv:2609.34422},
-  year={2026}
-}</pre><button hidden type="button" id="copy-citation" class="button">Copy BibTeX</button><span id="copy-status" role="status" aria-live="polite"></span></details>
+      <details class="citation">
+        <summary>Cite this work</summary>
+        <pre id="citation-text">{{BIBTEX}}</pre>
+        <button hidden type="button" id="copy-citation" class="button">Copy BibTeX</button><span id="copy-status" role="status" aria-live="polite"></span>
+      </details>
       <aside>Related work &nbsp; <a href="https://liruiluo.github.io/agentmemorygym-v2/">CAMP-II</a> explores file memory through on-policy distillation. <a href="https://huggingface.co/datasets/LiruiLuo/CAMG-II">CAMG-II dataset</a></aside>
     </div>
   </section>
