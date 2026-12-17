@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from research_data import load,stats,validate
+from research_data import ROOT,load,stats,validate
 from build_website import build
 from presentation_policy import assert_public_story
 
@@ -46,7 +46,24 @@ class ResearchTests(unittest.TestCase):
         self.assertIn('poster="assets/memory.webp"',page)
         self.assertNotIn(' autoplay',page)
         self.assertIn('src="assets/overview.vtt"',page)
-        self.assertIn('datetime="PT42S"',page)
+        self.assertIn('src="assets/zh.vtt"',page)
+        self.assertIn('datetime="PT48S"',page)
+        self.assertIn('id="film-quality"',page)
+        self.assertIn('id="film-language"',page)
+    def test_film_playlist_and_languages(self):
+        assets=ROOT/'assets'
+        folder=assets/'film'
+        playlist=(folder/'continuation.m3u8').read_text().splitlines()
+        fragments=[s for s in playlist if s.endswith('.m4s')]
+        self.assertEqual(fragments,[f'{i:02d}.m4s' for i in range(24)])
+        self.assertEqual(playlist.count('#EXTINF:2.000000,'),24)
+        self.assertIn('#EXT-X-MAP:URI="init.mp4"',playlist)
+        for source in ['init.mp4']+fragments:
+            self.assertGreater((folder/source).stat().st_size,1000)
+        def timing(name):
+            return [line for line in (assets/name).read_text().splitlines() if ' --> ' in line]
+        self.assertEqual(timing('zh.vtt'),timing('overview.vtt'))
+        self.assertEqual(len(timing('zh.vtt')),12)
     def test_tool_comparison_uses_same_base_results(self):
         scores={row[0]:row[-1] for row in self.d['main']['rows']}
         self.assertIn(f"+{scores['CAMG-RL']-scores['AgeMem']:.1f} pp",build())

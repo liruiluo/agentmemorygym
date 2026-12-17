@@ -71,13 +71,19 @@ The ten-second silent [portrait loop](assets/memory.mp4) renders particles
 sampled from the [MakeHuman / MPFB 2 head mesh](https://github.com/headmap-app/headmap/blob/main/assets/heads/mh_f.glb)
 (CC0 1.0, [mesh credits](https://github.com/headmap-app/headmap/blob/main/assets/heads/heads.json)).
 The poster is a frame from the same render. Its projected photon trails and
-the 3D profile are visual motifs. The [42-second overview](assets/camg-rl.mp4)
-presents the frozen probe, voluntary memory use, Scrapy episode and main
-comparison with [English captions](assets/overview.vtt). Both videos are
-pre-rendered H.264 files. When updating the research, check the figures in
-the overview and captions before release. The long film loads on demand.
-The browser keeps the poster for reduced motion and data saver unless the
-visitor selects play. [Inter Tight](assets/fonts/OFL.txt) is served locally.
+the 3D profile are visual motifs. The 48-second [CONTINUATION.md](assets/camg-rl.mp4)
+follows the Scrapy training episode in Figure 5. One file carries a patch
+and a verification plan through a context reset. The final scene traces
+the reward back to the model. The 3D animation uses the same CC0 mesh,
+original stereo sound effects, [English subtitles](assets/overview.vtt)
+and [Chinese subtitles](assets/zh.vtt).
+
+The full film loads on demand. The [HD playlist](assets/film/continuation.m3u8)
+uses 24 two-second fMP4 segments at 2100 × 900. With a new encode, verify
+the segment time, count, timestamps and codec in script.js. The standalone
+1344 × 576 MP4 is the mobile and direct-download version. Both use H.264
+and AAC. The website keeps the portrait poster for reduced motion and
+data saver unless the visitor selects play. [Inter Tight](assets/fonts/OFL.txt) is served locally.
 
 Keep provenance checks, seed accounting and acceptance notes in the shared
 data and internal verification. Project editing rules are in `AGENTS.md`.

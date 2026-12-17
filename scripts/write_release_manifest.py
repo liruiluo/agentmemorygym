@@ -12,6 +12,8 @@ def main():
     paths=['assets/paper.pdf','data/research.json','index.html','styles.css','script.js','scripts/build_slides.py','scripts/render_slides_pdf.py','scripts/build_website.py','scripts/site.template.html','scripts/research_data.py','scripts/presentation_policy.py','scripts/verify_release.py','scripts/test_research_data.py','AGENTS.md','slides/outline.md','slides/speaker-notes.md','assets/social-card.png',str(pptx.relative_to(ROOT)),str(pdf.relative_to(ROOT))]
     paths+=['scripts/slide_story.py','scripts/test_slide_story.py','scripts/write_release_manifest.py','slides/figure-assets.json','README.md','requirements-presentation.txt']
     paths+=['scripts/build_social_card.py','scripts/check_browser.py','assets/mark.svg','assets/memory.webp','assets/memory.mp4','assets/camg-rl.mp4','assets/overview.vtt','assets/fonts/inter-tight-latin.woff','assets/fonts/OFL.txt']
+    paths+=['assets/film-poster.webp','assets/zh.vtt','assets/film/continuation.m3u8','assets/film/init.mp4']
+    paths+=[f'assets/film/{i:02d}.m4s' for i in range(24)]
     figures=json.loads((ROOT/'slides/figure-assets.json').read_text())
     paths += [a[k] for a in figures.values() for k in ('pdf','png')]
     illustrations=json.loads((ROOT/'slides/illustration-assets.json').read_text())

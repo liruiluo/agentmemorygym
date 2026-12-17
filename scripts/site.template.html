@@ -64,7 +64,7 @@
         <p>Coding models already know how to read and write files in Bash. CAMG-RL uses reinforcement learning to turn that pre-trained skill into long-horizon memory.</p>
         <div class="actions">
           <a class="button solid" href="{{PAPER}}"><svg class="line-icon" aria-hidden="true"><use href="#doc"/></svg>Read paper</a>
-          <a class="button watch" href="assets/camg-rl.mp4" id="watch"><svg aria-hidden="true"><use href="#play"/></svg>Watch film <time datetime="PT42S">0:42</time></a>
+          <a class="button watch" href="assets/camg-rl.mp4" id="watch"><svg aria-hidden="true"><use href="#play"/></svg>Watch film <time datetime="PT48S">0:48</time></a>
         </div>
       </div>
       <div class="hero-footer">
@@ -294,12 +294,18 @@
 <footer class="shell"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>CAMG-RL</a><a href="#top">Back to top</a></footer>
 <dialog id="player" aria-labelledby="film-title">
   <div class="film-heading">
-    <h2 id="film-title">Why use Bash for memory?</h2>
+    <h2 id="film-title">CONTINUATION.md</h2>
+    <label class="film-select"><span class="sr">Subtitles</span><select id="film-language">
+      <option value="en">English</option><option value="zh" lang="zh">中文</option><option value="off">Off</option>
+    </select></label>
     <button type="button" id="close-film" autofocus aria-label="Close film"><svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
   </div>
-  <video id="film" width="1440" height="810" controls playsinline preload="none" aria-label="CAMG-RL, a silent 42-second film with on-screen text">
-    <track kind="captions" label="English" srclang="en" src="assets/overview.vtt">
+  <video id="film" width="2100" height="900" controls playsinline preload="none" aria-label="CAMG-RL, a 48-second film about a Scrapy checkpoint, with stereo sound effects">
+    <track kind="subtitles" label="English" srclang="en" src="assets/overview.vtt" default>
+    <track kind="subtitles" label="中文" srclang="zh" src="assets/zh.vtt">
   </video>
-  <div class="film-foot"><span>CAMG-RL &nbsp; / &nbsp; 0:42</span><a href="assets/camg-rl.mp4" download>Download MP4</a></div>
+  <div class="film-foot"><span>CAMG-RL &nbsp; / &nbsp; 0:48</span>
+    <select id="film-quality" aria-label="Playback quality"><option value="hd">HD · 900p</option><option value="sd">SD · 576p</option></select>
+    <a href="assets/camg-rl.mp4" download>Download MP4</a></div>
 </dialog>
 </body></html>

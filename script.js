@@ -156,22 +156,119 @@ hero.addEventListener('pointerleave', () => {aimX = aimY = 0;});
 motion.hidden = false;
 syncPlayback();
 
-// No download of the longer film until the visitor asks for it.
+// The standard MP4 link remains usable when scripting or streaming is unavailable.
 if (typeof modal.showModal === 'function') {
+  const subtitles = one('#film-language');
+  const quality = one('#film-quality');
+  const stream = 'assets/film/';
+  const mime = 'video/mp4; codecs="avc1.640032, mp4a.40.2"';
+  const nativeHLS = !!film.canPlayType('application/vnd.apple.mpegurl');
+  const mse = !!window.MediaSource?.isTypeSupported(mime);
+  const connection = navigator.connection;
+  const slow = connection?.saveData || /2g|3g/.test(connection?.effectiveType) ||
+    (connection?.downlink > 0 && connection.downlink < 7);
+  quality.hidden = !(nativeHLS || mse);
+  quality.value = quality.hidden || slow || innerWidth < 740 ? 'sd' : 'hd';
+  subtitles.value = /^zh/i.test(navigator.language) ? 'zh' : 'en';
+  function showLanguage() {
+    for (const track of film.textTracks) {
+      track.mode = track.language === subtitles.value ? 'showing' : 'disabled';
+    }
+  }
+  subtitles.addEventListener('change', showLanguage);
+  film.textTracks.addEventListener('change', () => {
+    if (!modal.open) return;
+    const selected = [...film.textTracks].find(t => t.mode === 'showing');
+    subtitles.value = selected?.language || 'off';
+  });
+  let session, url, position = 0;
+  function stopFilm() {
+    session?.abort();
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  }
+  // The HD rendition has a fixed local playlist of two-second fMP4 fragments.
+  // Start near the playhead on seeks and stop network traffic when the dialog closes.
+  async function loadSegments(media, signal, start) {
+    const buffer = media.addSourceBuffer(mime);
+    async function append(name) {
+      const r = await fetch(stream + name, {signal});
+      if (!r.ok) throw new Error('Missing film segment');
+      const bytes = await r.arrayBuffer();
+      if (signal.aborted) return;
+      await new Promise((resolve,reject) => {
+        const done = () => {
+          buffer.removeEventListener('error', reject);
+          resolve();
+        };
+        buffer.addEventListener('updateend',done,{once:true});
+        buffer.addEventListener('error',reject,{once:true});
+        buffer.appendBuffer(bytes);
+      });
+    }
+    await append('init.mp4');
+    if (signal.aborted) return;
+    // The audio track has a 62 ms initial presentation offset in the MP4.
+    buffer.timestampOffset = -0.062;
+    media.duration = 48.022;
+    if (start) film.currentTime = start;
+    const pending = new Set(Array.from({length:24},(_,i) => i));
+    while (pending.size && !signal.aborted) {
+      const target = Math.min(23, Math.floor(film.currentTime / 2));
+      const i = [...pending].find(i => i >= target) ?? pending.values().next().value;
+      await append(String(i).padStart(2,'0') + '.m4s');
+      pending.delete(i);
+    }
+    if (!signal.aborted && media.readyState === 'open') media.endOfStream();
+  }
+  function openFilm(start, play) {
+    stopFilm();
+    session = new AbortController();
+    const {signal} = session;
+    const hd = quality.value === 'hd';
+    const fallback = () => {
+      if (signal.aborted || !hd) return;
+      const t = film.currentTime || start;
+      quality.value = 'sd';
+      openFilm(t, play);
+    };
+    film.poster = 'assets/film-poster.webp';
+    if (hd) film.addEventListener('error', fallback, {once:true,signal});
+    if (hd && mse && !nativeHLS) {
+      const media = new MediaSource();
+      media.addEventListener('sourceopen', () => {
+        loadSegments(media, signal, start).catch(fallback);
+      }, {once:true,signal});
+      url = URL.createObjectURL(media);
+      film.src = url;
+    } else {
+      film.src = hd ? stream + 'continuation.m3u8' : watch.href + '?v=48';
+      if (start) film.addEventListener('loadedmetadata', () => {
+        film.currentTime = start;
+      },{once:true,signal});
+    }
+    showLanguage();
+    if (play) film.play().catch(() => {}); // Native controls handle blocked playback.
+    else film.preload = 'auto';
+  }
+  quality.addEventListener('change', () => openFilm(film.currentTime,!film.paused));
   watch.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     modal.showModal();
     syncPlayback();
-    if (!film.hasAttribute('src')) film.src = watch.href;
-    film.play().catch(() => {}); // Native controls are available if autoplay is blocked.
+    openFilm(position, true);
   });
   one('#close-film').addEventListener('click', () => modal.close());
   modal.addEventListener('click', event => {
     if (event.target === modal) modal.close();
   });
   modal.addEventListener('close', () => {
-    film.pause();
+    position = film.ended ? 0 : film.currentTime;
+    stopFilm();
     syncPlayback();
     watch.focus({preventScroll:true});
   });

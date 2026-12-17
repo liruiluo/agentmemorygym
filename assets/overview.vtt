@@ -1,36 +1,37 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.250
-Why use Bash for memory?
-Coding Agent Memory Post-training.
+00:00:00.210 --> 00:00:04.180
+Pre-training teaches coding models to read and write files in Bash.
 
-00:00:04.250 --> 00:00:09.000
-Coding models already know how to store a fact
-in a file and read it back with Bash.
+00:00:04.450 --> 00:00:07.910
+Could those same commands give an agent memory?
 
-00:00:09.000 --> 00:00:14.750
-Before RL, the file read is more familiar to Qwen3.5-4B.
-Its action NLL is 0.08, compared with 0.47 for AgeMem.
+00:00:08.080 --> 00:00:11.940
+CAMG-RL trains agents to decide what to save and when to read it.
 
-00:00:14.750 --> 00:00:20.500
-Task rewards teach one policy to save, read and use notes.
-Episodes with all three steps rise from 8.0% to 20.9%.
+00:00:12.210 --> 00:00:16.230
+The agent has patched Scrapy. Are responses being logged now?
 
-00:00:20.500 --> 00:00:25.500
-Scrapy, round 18. The environment asks for a checkpoint.
-The agent saves the fix and test plan in CONTINUATION.md.
+00:00:16.540 --> 00:00:21.130
+Asked to save its progress, it records the fix and what to test.
 
-00:00:25.500 --> 00:00:29.000
-The conversation history clears.
-The file stays in the workspace.
+00:00:21.580 --> 00:00:23.390
+Then the context resets.
 
-00:00:29.000 --> 00:00:34.500
-Rounds 19 to 27. The agent reads the note,
-reruns its spider and checks response logging with pytest.
+00:00:25.070 --> 00:00:27.820
+The conversation is gone. The file remains.
 
-00:00:34.500 --> 00:00:37.500
-Round 30. The submitted fix passes the hidden tests.
+00:00:28.090 --> 00:00:30.210
+One command reads it back.
 
-00:00:37.500 --> 00:00:42.000
-Across 512 held-out tasks, CAMG-RL averages 54.4% success,
-compared with 48.0% for CompactionRL and 25.3% for AgeMem.
+00:00:30.520 --> 00:00:34.600
+Following its note, the agent reruns the spider and checks the logs.
+
+00:00:35.550 --> 00:00:37.790
+The fix passes the hidden tests.
+
+00:00:38.600 --> 00:00:42.980
+The same reward teaches the agent how to code and what to remember.
+
+00:00:43.250 --> 00:00:47.300
+Of the memory interfaces we tested, Bash file operations worked best.
