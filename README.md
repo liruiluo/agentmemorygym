@@ -9,7 +9,7 @@ The public **CAMP V1 / CAMG-RL** research page and editable 17-slide talk.
 
 ## Build and check
 
-Use Python 3.9+ with the packages in `requirements-presentation.txt`. The default
+Use Python 3.9+ with the packages in `requirements-presentation.txt`. Regenerating the social card also uses FFmpeg and Pillow with WOFF-capable FreeType. The default
 headless PDF exporter uses the macOS Arial and Menlo font files and the three
 hash-bound vector figure PDFs in `assets/slides/figures/`. It checks that the
 PPTX pictures and crop rectangles match those originals before placing the vectors. The memory-underuse background image is a separately hash-bound raster asset. On another OS,
@@ -59,11 +59,28 @@ from rounded environment values.
 
 ## Public presentation
 
-The website follows a story: familiar file operations → learning useful memory →
-stronger task execution → a skill that travels → one real task carried to completion.
-Use a small set of figures with clear takeaways. Keep provenance/version checks,
-seed accounting and acceptance notes in the data and internal verification rather
-than the rendered page. Project editing rules are in `AGENTS.md`.
+The page leads with a design choice for post-training. Bash file operations
+build on skills coding models already have. The frozen interface probe compares
+the likelihood of actions with matching task and memory content. The first and
+last training quarters then show how often the policy stores, retrieves and
+uses memory voluntarily. The Scrapy episode illustrates the behavior. The
+same-state content intervention is supporting evidence under the episode.
+Average success, per-environment results and external transfer follow.
+
+The ten-second silent [portrait loop](assets/memory.mp4) renders particles
+sampled from the [MakeHuman / MPFB 2 head mesh](https://github.com/headmap-app/headmap/blob/main/assets/heads/mh_f.glb)
+(CC0 1.0, [mesh credits](https://github.com/headmap-app/headmap/blob/main/assets/heads/heads.json)).
+The poster is a frame from the same render. Its projected photon trails and
+the 3D profile are visual motifs. The [42-second overview](assets/camg-rl.mp4)
+presents the frozen probe, voluntary memory use, Scrapy episode and main
+comparison with [English captions](assets/overview.vtt). Both videos are
+pre-rendered H.264 files. When updating the research, check the figures in
+the overview and captions before release. The long film loads on demand.
+The browser keeps the poster for reduced motion and data saver unless the
+visitor selects play. [Inter Tight](assets/fonts/OFL.txt) is served locally.
+
+Keep provenance checks, seed accounting and acceptance notes in the shared
+data and internal verification. Project editing rules are in `AGENTS.md`.
 
 The talk opens with title → roadmap → background: why memory is needed, why available
 memory tools may remain underused, the prior-mismatch hypothesis and the research
@@ -90,7 +107,14 @@ selection does not change the data used by the 17-slide talk. The paper link lea
 to arXiv; `assets/paper.pdf` remains available for existing links. CAMP-II is linked
 as related work and keeps its own methods and five-environment suite.
 
-## Release procedure
+## Website-only updates
+
+Regenerate the HTML after changing the template or builder. Regenerate the
+social image if its content changes. Run the tests, refresh the manifest with
+`python3 scripts/write_release_manifest.py` and verify the existing slide pair
+with `scripts/verify_release.py`. Keep the released paper and slides unchanged.
+
+## Slide release procedure
 
 1. Rebuild and run the checks above. Inspect **all 17 slides** and desktop/mobile screenshots;
    passing structural checks alone does not establish visual quality.

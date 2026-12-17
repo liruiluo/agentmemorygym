@@ -1,0 +1,36 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.250
+Why use Bash for memory?
+Coding Agent Memory Post-training.
+
+00:00:04.250 --> 00:00:09.000
+Coding models already know how to store a fact
+in a file and read it back with Bash.
+
+00:00:09.000 --> 00:00:14.750
+Before RL, the file read is more familiar to Qwen3.5-4B.
+Its action NLL is 0.08, compared with 0.47 for AgeMem.
+
+00:00:14.750 --> 00:00:20.500
+Task rewards teach one policy to save, read and use notes.
+Episodes with all three steps rise from 8.0% to 20.9%.
+
+00:00:20.500 --> 00:00:25.500
+Scrapy, round 18. The environment asks for a checkpoint.
+The agent saves the fix and test plan in CONTINUATION.md.
+
+00:00:25.500 --> 00:00:29.000
+The conversation history clears.
+The file stays in the workspace.
+
+00:00:29.000 --> 00:00:34.500
+Rounds 19 to 27. The agent reads the note,
+reruns its spider and checks response logging with pytest.
+
+00:00:34.500 --> 00:00:37.500
+Round 30. The submitted fix passes the hidden tests.
+
+00:00:37.500 --> 00:00:42.000
+Across 512 held-out tasks, CAMG-RL averages 54.4% success,
+compared with 48.0% for CompactionRL and 25.3% for AgeMem.

@@ -1,95 +1,312 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Language models already know how to use files. CAMG-RL teaches them what is worth remembering—and how to use it when the context is gone.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050810">
+<title>Coding Agent Memory Post-training · CAMG-RL</title>
+<meta name="description" content="CAMG-RL builds on the Bash file operations coding models already know. Reinforcement learning teaches agents what to store, retrieve and use on long tasks.">
 <meta property="og:title" content="Coding Agent Memory Post-training · CAMG-RL">
-<meta property="og:description" content="Familiar file operations. Learned memory. More capable long-horizon agents.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://liruiluo.github.io/agentmemorygym/">
+<meta property="og:description" content="Why use Bash for memory? Reinforcement learning turns pre-trained file skills into long-horizon memory.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://liruiluo.github.io/agentmemorygym/">
 <meta property="og:image" content="https://liruiluo.github.io/agentmemorygym/assets/social-card.png">
+<meta property="og:image:alt" content="Coding Agent Memory Post-training. A profile made of particles and light trails.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="research-data-sha256" content="da9b1aef6a0a8efd74ce91314cc5c98c87dca68e5a2389927b7d843607f0638d">
 <link rel="canonical" href="https://liruiluo.github.io/agentmemorygym/">
-<title>Coding Agent Memory Post-training · CAMG-RL</title>
-<link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/inter-tight-latin.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/memory.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="styles.css">
+<noscript><style>
+  .topbar{background:#050810} .policy-core{display:none} .policy-map{display:block}
+  #portrait{display:none} .poster{display:block} .poster img{width:100%;height:auto;display:block}
+</style></noscript>
+<script src="script.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="topbar"><div class="nav-inner">
-<a class="brand" href="#top" aria-label="CAMG-RL home"><span class="brand-glyph" aria-hidden="true">[m]</span> CAMG<span class="brand-rl">-RL</span></a>
-<nav aria-label="Main navigation"><a href="#idea">The idea</a><a href="#evidence">Results</a><a href="#case">In action</a><a href="#paper">Paper &amp; slides</a></nav>
-<a class="nav-paper" href="https://arxiv.org/abs/2609.34422">arXiv ↗</a>
-</div></header>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 36 28"><path d="M0 27 12 1h6L6 27z"/><path d="M9 27 21 1h6L15 27z" opacity=".74"/><path d="M18 27 30 1h6L24 27z" opacity=".45"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2.8h9l5 5V21H5zM14 3v5h5M8.5 12h7m-7 4h5"/></symbol>
+  <symbol id="slides" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v5m-4 0h8M7 8h7m-7 4h10"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.57.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.09 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.39.96.1-.75.4-1.26.74-1.55-2.57-.29-5.26-1.28-5.26-5.72 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18A11 11 0 0 1 12 6.26c.98 0 1.96.14 2.89.39 2.21-1.5 3.18-1.18 3.18-1.18.64 1.59.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.45-2.7 5.42-5.28 5.71.42.36.79 1.06.79 2.14v3.16c0 .31.21.66.8.55A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4c0-.9 1-1.4 1.8-.95l13 8a1.1 1.1 0 0 1 0 1.9l-13 8C7 21.4 6 20.9 6 20Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="shell nav-inner">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>CAMG-RL</a>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="#idea">Why Bash?</a><a href="#method">Method</a><a href="#case">In action</a><a href="#evidence">Results</a><a href="#paper">Resources</a>
+    </nav>
+    <div class="nav-end">
+      <a href="assets/slides/coding-agent-memory-post-training-slides.pdf" class="nav-slides"><svg class="line-icon" aria-hidden="true"><use href="#slides"/></svg>Slides</a>
+      <a href="https://github.com/jd-opensource/CodingAgentMemoryGym" class="nav-git"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+      <button type="button" id="menu" hidden aria-expanded="false" aria-controls="nav" aria-label="Open navigation"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
 <main id="main">
-<section class="hero wrap" id="top">
-<div class="hero-text"><p class="eyebrow">Coding Agent Memory Post-training</p>
-<h1>Teaching agents<br> to remember<br> <em>with files.</em></h1>
-<p class="hero-lede">Language models already know how to work with files. <strong>CAMG-RL teaches them what is worth remembering</strong>—and how to use it when the context is gone.</p>
-<div class="actions"><a class="button primary" href="https://arxiv.org/abs/2609.34422">Read the paper <span aria-hidden="true">↗</span></a><a class="button" href="assets/slides/coding-agent-memory-post-training-slides.pdf">Slides <span aria-hidden="true">↗</span></a><a class="text-link" href="https://github.com/jd-opensource/CodingAgentMemoryGym">Code ↗</a></div>
-<div class="hero-result"><div><strong>54.4<span>%</span></strong><span>Average task success</span></div><div><strong>+6.4<span>pp</span></strong><span>vs. CompactionRL</span></div><p>One policy. Four kinds of long-horizon work.<br> <a href="#evidence">See what it can do ↓</a></p></div>
-</div>
-<div class="hero-story">
-<div class="story-topline"><span>The conversation ends. The work continues.</span><span class="story-index">01 → 02</span></div>
-<div class="task-heading"><span class="tiny-label">CODING / SCRAPY</span><h2>Keep the fix.<br> Resume the work.</h2></div>
-<div class="file-paper"><div class="file-title"><span aria-hidden="true">≡</span> .agent_memory/CONTINUATION.md</div><pre>objective: fix response logging
-evidence: added _mqpush
-  in scrapy/core/scheduler.py
-tested: no _mqpush error
-next: run tests, confirm
-  logging, then submit</pre><span class="file-tag">Save the diagnosis and next steps</span></div>
-<div class="context-cut"><span>a fresh context</span><span aria-hidden="true">↓</span></div>
-<div class="resume-line"><span class="round-label">↳</span><div><strong>Read the file. Continue testing.</strong><p>The work survives in a file the agent can read.</p></div></div>
-<p class="story-caption">A real Scrapy training episode.<br> <a href="#case">Follow the fix through to the tests ↓</a></p>
-</div>
-</section>
-<div class="author-strip wrap"><p>Lirui Luo · Kelong Mao · Heming Xia · Rongqing Li · Xinwei Yang · Luyu Chen · Kieran Wong · Yudong Guo · Xinrui Wang · Jiayin Zhu · Simiu Gu · Sulong Xu · Cong Fang</p><span>JD.com</span></div>
-<section id="idea" class="section tint"><div class="wrap">
-<div class="section-heading"><p class="eyebrow">01 / Start with a familiar skill</p><h2>Read. Write. Search. Revise.<br> The model already knows how.</h2><p class="section-lede">An agent can use ordinary files to keep a plan, save evidence, or leave itself a next step. CAMG-RL builds on these familiar operations to learn useful memory.</p></div>
-<div class="wide-experiment prior-story"><div><h3>A head start,<br> before training begins.</h3><p>The base model is already more familiar with ordinary file operations than with dedicated memory tools.</p><p>Reinforcement learning turns that familiarity into a practical skill: deciding what to keep and how to use it later.</p></div><figure><div class="pair-chart"><div class="pair-group"><h4>Store</h4><div class="pair-row blue"><span class="pair-name">File operations</span><div class="bar-track" aria-hidden="true"><span style="width:79.3333%"></span></div><strong>1.19</strong></div><div class="pair-row gray"><span class="pair-name">Dedicated tools</span><div class="bar-track" aria-hidden="true"><span style="width:93.3333%"></span></div><strong>1.40</strong></div></div><div class="pair-group"><h4>Retrieve</h4><div class="pair-row blue"><span class="pair-name">File operations</span><div class="bar-track" aria-hidden="true"><span style="width:5.3333%"></span></div><strong>0.08</strong></div><div class="pair-row gray"><span class="pair-name">Dedicated tools</span><div class="bar-track" aria-hidden="true"><span style="width:31.3333%"></span></div><strong>0.47</strong></div></div><div class="pair-group"><h4>Revise</h4><div class="pair-row blue"><span class="pair-name">File operations</span><div class="bar-track" aria-hidden="true"><span style="width:16.6667%"></span></div><strong>0.25</strong></div><div class="pair-row gray"><span class="pair-name">Dedicated tools</span><div class="bar-track" aria-hidden="true"><span style="width:18.0000%"></span></div><strong>0.27</strong></div></div><div class="pair-group"><h4>Remove</h4><div class="pair-row blue"><span class="pair-name">File operations</span><div class="bar-track" aria-hidden="true"><span style="width:18.0000%"></span></div><strong>0.27</strong></div><div class="pair-row gray"><span class="pair-name">Dedicated tools</span><div class="bar-track" aria-hidden="true"><span style="width:22.0000%"></span></div><strong>0.33</strong></div></div></div><figcaption>Negative log-likelihood per action token · lower means more familiar</figcaption></figure></div>
-<div id="gym" class="environments"><article><span>01</span><h3>Shop</h3><p>Preferences and product evidence.</p></article><article><span>02</span><h3>Coding</h3><p>Diagnoses, patches and test results.</p></article><article><span>03</span><h3>DeepResearch</h3><p>Sources, findings and open questions.</p></article><article><span>04</span><h3>AutoResearch</h3><p>Hypotheses, experiments and discoveries.</p></article></div>
-<div id="method" class="method"><div class="method-step"><span class="tiny-label">ACT &amp; REMEMBER</span><strong>One policy</strong><p>Work on the task. Write and read files.</p></div><span class="method-arrow" aria-hidden="true">→</span><div class="method-step"><span class="tiny-label">KEEP WHAT MATTERS</span><strong>A persistent workspace</strong><p>Carry useful information into the next context.</p></div><span class="method-arrow" aria-hidden="true">→</span><div class="method-step"><span class="tiny-label">LEARN FROM THE OUTCOME</span><strong>Task reward</strong><p>Success trains both acting and remembering.</p></div></div>
-</div></section>
-<section id="evidence" class="section wrap">
-<div class="section-heading"><p class="eyebrow">02 / Remember better. Finish more.</p><h2>One shared policy.<br> More work carried through.</h2></div>
-<div class="result-layout"><div class="result-story"><div class="large-stat">54.4<span>%</span></div><p class="stat-caption">Average success across<br> Shop, Coding, DeepResearch<br> and AutoResearch.</p><div class="comparison-callout"><strong>+6.4 percentage points</strong><p>over CompactionRL</p></div><p class="small-copy">The biggest gains are in Coding and AutoResearch, where keeping track of intermediate work is especially valuable.</p></div>
-<figure class="main-chart"><figcaption>Average task success (%)</figcaption><div class="bar-chart" role="list"><div class="bar-row gray" role="listitem"><span class="bar-name">Qwen3.5-4B</span><div class="bar-track" aria-hidden="true"><span style="width:29.0000%"></span></div><strong>17.4%</strong></div><div class="bar-row gray" role="listitem"><span class="bar-name">Mem0</span><div class="bar-track" aria-hidden="true"><span style="width:32.8333%"></span></div><strong>19.7%</strong></div><div class="bar-row gray" role="listitem"><span class="bar-name">Letta Code</span><div class="bar-track" aria-hidden="true"><span style="width:29.6667%"></span></div><strong>17.8%</strong></div><div class="bar-row gray" role="listitem"><span class="bar-name">CompactionRL</span><div class="bar-track" aria-hidden="true"><span style="width:80.0000%"></span></div><strong>48.0%</strong></div><div class="bar-row gray" role="listitem"><span class="bar-name">AgeMem</span><div class="bar-track" aria-hidden="true"><span style="width:42.1667%"></span></div><strong>25.3%</strong></div><div class="bar-row blue" role="listitem"><span class="bar-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:90.6667%"></span></div><strong>54.4%</strong></div></div><div class="axis-row"><span>0</span><span>20</span><span>40</span><span>60</span></div><p class="chart-note">All methods use Qwen3.5-4B. Evaluated on 512 held-out tasks.</p></figure></div>
-<details><summary>Explore the four environments</summary><p class="table-hint">Swipe or scroll horizontally to see all columns →</p><div class="table-scroll" tabindex="0" role="region" aria-label="Task success (%)"><table><caption>Task success (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Shop</th><th scope="col">Coding</th><th scope="col">DeepResearch</th><th scope="col">AutoResearch</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">Qwen3.5-4B</th><td>11.6</td><td>10.9</td><td>36.7</td><td>10.2</td><td>17.4</td></tr><tr><th scope="row">Mem0</th><td>15.6</td><td>14.8</td><td>37.5</td><td>10.9</td><td>19.7</td></tr><tr><th scope="row">Letta Code</th><td>12.6</td><td>14.8</td><td>32.0</td><td>11.7</td><td>17.8</td></tr><tr><th scope="row">CompactionRL</th><td>97.5</td><td>19.5</td><td>50.8</td><td>24.2</td><td>48.0</td></tr><tr><th scope="row">AgeMem</th><td>16.7</td><td>26.6</td><td>28.1</td><td>29.7</td><td>25.3</td></tr><tr class="trained"><th scope="row">CAMG-RL</th><td>97.1</td><td>26.6</td><td>55.5</td><td>38.3</td><td>54.4</td></tr></tbody></table></div></details>
-</section>
-<section id="memory" class="section tint"><div class="wrap">
-<div class="section-heading"><p class="eyebrow">03 / The saved content matters</p><h2>Erase the memory.<br> Watch the agent lose ground.</h2><p class="section-lede">Resume the same tasks from the same state, but empty or shuffle the saved files. Success falls across all four environments.</p></div>
-<div class="wide-experiment"><div><div class="large-stat">−14.1<span>pp</span></div><p class="stat-caption">Average success lost in this memory test<br> when the saved memory is emptied.</p><p>The files carry information the agent actually uses to continue its work.</p></div><figure><div class="delta-chart"><div class="legend"><span><i class="blue-dot"></i>Empty file</span><span><i class="gray-dot"></i>Shuffled content</span></div><div class="delta-group"><h4>Shop</h4><div class="delta-row blue"><div class="delta-track" aria-hidden="true"><span style="width:91.875%"></span></div><strong>-29.4</strong></div><div class="delta-row gray"><div class="delta-track" aria-hidden="true"><span style="width:45.000%"></span></div><strong>-14.4</strong></div></div><div class="delta-group"><h4>Coding</h4><div class="delta-row blue"><div class="delta-track" aria-hidden="true"><span style="width:43.125%"></span></div><strong>-13.8</strong></div><div class="delta-row gray"><div class="delta-track" aria-hidden="true"><span style="width:20.312%"></span></div><strong>-6.5</strong></div></div><div class="delta-group"><h4>DeepResearch</h4><div class="delta-row blue"><div class="delta-track" aria-hidden="true"><span style="width:15.000%"></span></div><strong>-4.8</strong></div><div class="delta-row gray"><div class="delta-track" aria-hidden="true"><span style="width:52.188%"></span></div><strong>-16.7</strong></div></div><div class="delta-group"><h4>AutoResearch</h4><div class="delta-row blue"><div class="delta-track" aria-hidden="true"><span style="width:25.938%"></span></div><strong>-8.3</strong></div><div class="delta-row gray"><div class="delta-track" aria-hidden="true"><span style="width:25.938%"></span></div><strong>-8.3</strong></div></div><p class="axis-label">← Lower success &nbsp; · &nbsp; right edge = no change</p></div><figcaption>Change in task success after a context reset (percentage points)</figcaption></figure></div>
-</div></section>
-<section id="transfer" class="section wrap">
-<div class="section-heading"><p class="eyebrow">04 / A skill that travels</p><h2>Useful memory reaches<br> beyond its original setting.</h2></div>
-<div class="wide-experiment"><div><h3>New tools.<br> The same learned memory skill.</h3><p>The learned policy improves memory through both Claude Code file tools and AgeMem’s dedicated tools—without further training.</p><p class="chart-note">The task-execution policy is held fixed; only the policy managing memory changes.</p></div><figure><div class="pair-chart"><div class="pair-group"><h4>Claude Code file tools</h4><div class="pair-row gray"><span class="pair-name">Before training</span><div class="bar-track" aria-hidden="true"><span style="width:53.0000%"></span></div><strong>15.9</strong></div><div class="pair-row blue"><span class="pair-name">Learned memory</span><div class="bar-track" aria-hidden="true"><span style="width:91.0000%"></span></div><strong>27.3</strong></div></div><div class="pair-group"><h4>AgeMem memory tools</h4><div class="pair-row gray"><span class="pair-name">Before training</span><div class="bar-track" aria-hidden="true"><span style="width:47.6667%"></span></div><strong>14.3</strong></div><div class="pair-row blue"><span class="pair-name">Learned memory</span><div class="bar-track" aria-hidden="true"><span style="width:69.0000%"></span></div><strong>20.7</strong></div></div></div><figcaption>Average task success (%)</figcaption></figure></div>
-<div class="wide-experiment context-experiment"><div><h3>Keep what matters.<br> Work with a smaller context.</h3><p>CAMG-RL’s learned file memory, with a <strong>30,720-token active context</strong>, outperforms a 262K-context agent using automatic compaction.</p><p class="chart-note">Same base model and PPO training budget; different context-management strategies.</p></div><figure><div class="bar-chart" role="list"><div class="bar-row gray" role="listitem"><span class="bar-name">262K + automatic compaction</span><div class="bar-track" aria-hidden="true"><span style="width:82.0000%"></span></div><strong>49.2%</strong></div><div class="bar-row blue" role="listitem"><span class="bar-name">CAMG-RL (30,720 active tokens)</span><div class="bar-track" aria-hidden="true"><span style="width:90.6667%"></span></div><strong>54.4%</strong></div></div><div class="gain-note"><strong>+5.2 pp</strong><span>average task success</span></div></figure></div>
-<div id="external" class="external-story"><h3>Beyond the training environments.</h3><p>Both the 4B and 9B models carry their gains to software-engineering and machine-learning benchmarks.</p><div class="two-up"><article class="evidence-panel"><h4>SWE-bench Verified</h4><div class="pair-chart"><div class="pair-group"><h4>4B</h4><div class="pair-row gray"><span class="pair-name">Base model</span><div class="bar-track" aria-hidden="true"><span style="width:25.3333%"></span></div><strong>7.6</strong></div><div class="pair-row blue"><span class="pair-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:52.6667%"></span></div><strong>15.8</strong></div></div><div class="pair-group"><h4>9B</h4><div class="pair-row gray"><span class="pair-name">Base model</span><div class="bar-track" aria-hidden="true"><span style="width:49.3333%"></span></div><strong>14.8</strong></div><div class="pair-row blue"><span class="pair-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:92.0000%"></span></div><strong>27.6</strong></div></div></div></article><article class="evidence-panel"><h4>MLE-bench Lite</h4><div class="pair-chart"><div class="pair-group"><h4>4B</h4><div class="pair-row gray"><span class="pair-name">Base model</span><div class="bar-track" aria-hidden="true"><span style="width:0.0000%"></span></div><strong>0.0</strong></div><div class="pair-row blue"><span class="pair-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:15.0000%"></span></div><strong>4.5</strong></div></div><div class="pair-group"><h4>9B</h4><div class="pair-row gray"><span class="pair-name">Base model</span><div class="bar-track" aria-hidden="true"><span style="width:15.0000%"></span></div><strong>4.5</strong></div><div class="pair-row blue"><span class="pair-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:30.3333%"></span></div><strong>9.1</strong></div></div></div></article></div><p class="axis-label">Task success (%) · each trained model is compared with its own base</p></div>
-</section>
-<section id="case" class="section tint"><div class="wrap">
-<div class="section-heading"><p class="eyebrow">05 / Back to the task</p><h2>A saved note becomes<br> the next useful action.</h2><p class="section-lede">In the Scrapy episode, the agent has already made a fix. Before starting a fresh context, it leaves itself the diagnosis and the checks still to run.</p></div>
-<div class="case-nav" role="group" aria-label="Follow the Scrapy task"><button type="button" data-case="case-write" aria-pressed="true">Write</button><button type="button" data-case="case-read" aria-pressed="false">Read</button><button type="button" data-case="case-test" aria-pressed="false">Finish</button></div>
-<div class="case-panels"><article id="case-write" class="case-panel selected"><p class="tiny-label">SAVE THE STATE</p><h3>What changed? What comes next?</h3><pre>objective: fix response logging
-evidence: added _mqpush
-  in scrapy/core/scheduler.py
-tested: no _mqpush error
-next: run tests, confirm
-  logging, then submit</pre><p>The file keeps the diagnosis, the code change, and the next step together.</p></article><article id="case-read" class="case-panel"><p class="tiny-label">PICK UP THE THREAD</p><h3>Read the note. Run the checks.</h3><pre>cat .agent_memory/CONTINUATION.md
-python test_spider.py
-python -m pytest tests/test_crawl.py -v</pre><p>In the fresh context, the agent reads its note and resumes testing.</p></article><article id="case-test" class="case-panel"><p class="tiny-label">FINISH THE WORK</p><h3>The fix holds.</h3><div class="case-result case-pass">Passed<span>hidden tests</span></div><p>The saved state has become useful action, carrying the task through to completion.</p></article></div>
-<p class="chart-note">From a real training episode; excerpts shortened for readability.</p>
-</div></section>
-<section id="paper" class="section paper-section"><div class="wrap">
-<p class="eyebrow">Paper &amp; resources</p><h2>Coding Agent Memory Post-training</h2><p class="paper-subtitle">Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning</p><p class="paper-authors">Lirui Luo · Kelong Mao · Heming Xia · Rongqing Li · Xinwei Yang · Luyu Chen · Kieran Wong · Yudong Guo · Xinrui Wang · Jiayin Zhu · Simiu Gu · Sulong Xu · Cong Fang</p><p class="affiliation">JD.com</p>
-<div class="resource-grid"><a href="https://arxiv.org/abs/2609.34422"><span>01 / PAPER</span><strong>Read on arXiv ↗</strong><small>The full story, method and experiments</small></a><a href="assets/slides/coding-agent-memory-post-training-slides.pdf"><span>02 / PRESENTATION</span><strong>Slides · PDF ↗</strong><small>A 15-minute research talk</small></a><a href="assets/slides/coding-agent-memory-post-training-slides.pptx"><span>03 / EDITABLE</span><strong>Slides · PowerPoint ↗</strong><small>Download the editable deck</small></a><a href="https://github.com/jd-opensource/CodingAgentMemoryGym"><span>04 / IMPLEMENTATION</span><strong>Code on GitHub ↗</strong><small>Build on CodingAgentMemoryGym</small></a></div>
+  <section class="hero" id="top" aria-labelledby="project">
+    <div class="cinema" aria-hidden="true">
+      <video id="portrait" width="1344" height="1088" muted loop playsinline preload="none" poster="assets/memory.webp" data-src="assets/memory.mp4"></video>
+      <noscript><div class="poster"><img src="assets/memory.webp" width="1344" height="1088" alt=""></div></noscript>
+      <canvas id="dust"></canvas>
+    </div>
+    <div class="shell hero-inner">
+      <div class="intro">
+        <div class="byline"><span>JD.com</span><a href="https://arxiv.org/abs/2609.34422">arXiv:2609.34422</a></div>
+        <h1 id="project" aria-label="Coding Agent Memory Post-training">Coding Agent<br> Memory<br> Post-training</h1>
+        <p>Coding models already know how to read and write files in Bash. CAMG-RL uses reinforcement learning to turn that pre-trained skill into long-horizon memory.</p>
+        <div class="actions">
+          <a class="button solid" href="https://arxiv.org/abs/2609.34422"><svg class="line-icon" aria-hidden="true"><use href="#doc"/></svg>Read paper</a>
+          <a class="button watch" href="assets/camg-rl.mp4" id="watch"><svg aria-hidden="true"><use href="#play"/></svg>Watch film <time datetime="PT42S">0:42</time></a>
+        </div>
+      </div>
+      <div class="hero-footer">
+        <div class="hero-result">
+          <p><strong>54.4%</strong> <span>average task success</span></p>
+          <p><strong>+29.1 pp</strong> <span>vs. AgeMem tools</span></p>
+          <p><strong>+6.4 pp</strong> <span>vs. CompactionRL</span></p>
+        </div>
+        <button type="button" id="motion" aria-label="Play background animation" hidden>
+          <svg viewBox="0 0 48 48" class="ring" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="100"/></svg>
+          <svg aria-hidden="true" class="motion-icon"><use href="#play"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+  <div class="authors shell"><p><b>Lirui Luo</b> <span aria-hidden="true">·</span> <b>Kelong Mao</b> <span aria-hidden="true">·</span> <b>Heming Xia</b> <span aria-hidden="true">·</span> <b>Rongqing Li</b> <span aria-hidden="true">·</span> <b>Xinwei Yang</b> <span aria-hidden="true">·</span> <b>Luyu Chen</b> <span aria-hidden="true">·</span> <b>Kieran Wong</b> <span aria-hidden="true">·</span> <b>Yudong Guo</b> <span aria-hidden="true">·</span> <b>Xinrui Wang</b> <span aria-hidden="true">·</span> <b>Jiayin Zhu</b> <span aria-hidden="true">·</span> <b>Simiu Gu</b> <span aria-hidden="true">·</span> <b>Sulong Xu</b> <span aria-hidden="true">·</span> <b>Cong Fang</b></p><strong>JD.com</strong></div>
+
+  <section class="prior dark" id="idea" aria-labelledby="prior-title">
+    <div class="wrap">
+      <p class="kicker">The pre-training prior</p>
+      <h2 id="prior-title">Why use Bash for memory?</h2>
+      <p class="lead">Bash file operations were the most effective memory interface we tested. A coding model can use the same commands it learned in pre-training to store a fact and retrieve it later.</p>
+      <div class="prior-body">
+        <div class="shell-example">
+          <h3>Remember a shopper’s choice</h3>
+          <pre aria-label="Example Bash commands to store and retrieve a flavor"><span># Save the cake flavor</span>
+<b>$</b> echo <em>'chocolate'</em> &gt; cake.txt
+
+<span># Read it in a fresh context</span>
+<b>$</b> cat cake.txt
+<em>chocolate</em></pre>
+          <p>Reinforcement learning can start with a familiar action. The agent still has to learn <strong>which facts will matter</strong> and <strong>when to read them back</strong>.</p>
+        </div>
+        <figure class="prior-plot">
+          <h3>Before memory post-training</h3>
+          <p>We freeze Qwen3.5-4B and compare Bash commands with dedicated AgeMem calls. The task and memory content stay identical.</p>
+          <div class="prior-legend"><span>Bash file operations</span><span>AgeMem tools</span></div>
+          <div class="pair-chart"><div class="pair-group"><h4>Store</h4><div class="pair-row blue"><span>Bash file operations</span><div class="bar-track" aria-hidden="true"><span style="width:79.3333%"></span></div><strong>1.19</strong></div><div class="pair-row gray"><span>AgeMem tools</span><div class="bar-track" aria-hidden="true"><span style="width:93.3333%"></span></div><strong>1.40</strong></div></div><div class="pair-group"><h4>Retrieve</h4><div class="pair-row blue"><span>Bash file operations</span><div class="bar-track" aria-hidden="true"><span style="width:5.3333%"></span></div><strong>0.08</strong></div><div class="pair-row gray"><span>AgeMem tools</span><div class="bar-track" aria-hidden="true"><span style="width:31.3333%"></span></div><strong>0.47</strong></div></div><div class="pair-group"><h4>Revise</h4><div class="pair-row blue"><span>Bash file operations</span><div class="bar-track" aria-hidden="true"><span style="width:16.6667%"></span></div><strong>0.25</strong></div><div class="pair-row gray"><span>AgeMem tools</span><div class="bar-track" aria-hidden="true"><span style="width:18.0000%"></span></div><strong>0.27</strong></div></div><div class="pair-group"><h4>Remove</h4><div class="pair-row blue"><span>Bash file operations</span><div class="bar-track" aria-hidden="true"><span style="width:18.0000%"></span></div><strong>0.27</strong></div><div class="pair-row gray"><span>AgeMem tools</span><div class="bar-track" aria-hidden="true"><span style="width:22.0000%"></span></div><strong>0.33</strong></div></div></div>
+          <figcaption>Negative log-likelihood per action token in nats. Lower values indicate a more familiar action.</figcaption>
+        </figure>
+      </div>
+      <p class="finding">The model favors file operations for all four intents. The clearest gap is retrieval, at <strong>0.08</strong> for a file read versus <strong>0.47</strong> for a dedicated tool.</p>
+    </div>
+  </section>
+
+  <section id="method" class="method paper" aria-labelledby="method-title">
+    <div class="wrap">
+      <p class="kicker">CAMG-RL &nbsp; / &nbsp; Post-training</p>
+      <h2 id="method-title">How does a familiar command<br> become a memory skill?</h2>
+      <div class="method-grid">
+        <div>
+          <h3>Read. Write. Search. Revise.</h3>
+          <p>In <strong>Coding Agent Memory Gym</strong> (CAMG), the agent gets a Bash shell and a workspace that persists throughout the episode, even when the conversation resets.</p>
+          <p>Before a reset, the environment requests a short checkpoint. The agent chooses its contents. It can also create and revise other files at any time.</p>
+        </div>
+        <div>
+          <h3>Learn from the task reward.</h3>
+          <p><strong>CAMG-RL</strong> uses reinforcement learning to train a single policy across four environments. The same policy works on the task and manages its files.</p>
+          <p>Fully asynchronous PPO trains on every action token, including the words in a saved note. Task rewards teach the policy which notes help it finish the work.</p>
+        </div>
+      </div>
+      <div class="acquisition">
+        <div>
+          <h3>Does the agent use what it saves?</h3>
+          <p>We count episodes where the agent saves or revises a fact, retrieves it later and uses it in a task action. Required checkpoint writes do not count.</p>
+        </div>
+        <figure>
+          <figcaption>CAMG-RL episodes with all three steps</figcaption>
+          <div class="training-pair">
+            <div><strong>8.0%</strong><span>First quarter</span></div>
+            <div><strong>20.9%</strong><span>Last quarter</span></div>
+          </div>
+        </figure>
+      </div>
+      <div class="domains" id="gym">
+        <h3>What the agent keeps in each environment</h3>
+        <div class="policy-map">
+          <div class="policy-core" aria-hidden="true">
+            <canvas id="paths"></canvas>
+            <span>CAMG-RL<small>Shared policy</small></span>
+          </div>
+          <div class="domain-list">
+            <div><h4>Shop</h4><p>The agent saves the cake flavor and frosting choice as it builds a six-item order across separate sessions.</p></div>
+            <div><h4>Coding</h4><p>The agent keeps its patch, test script and a note explaining which Scrapy checks to run next.</p></div>
+            <div><h4>DeepResearch</h4><p>The agent saves evidence identifying a monument in Tullow. It still needs to find the name of the square.</p></div>
+            <div><h4>AutoResearch</h4><p>Even with an unfilled checkpoint, the agent can reopen its training script and spot a bug in the validation split.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="case" class="episode dark" aria-labelledby="case-title">
+    <div class="wrap">
+      <p class="kicker">In action &nbsp; / &nbsp; Scrapy</p>
+      <h2 id="case-title">What survives a context reset?</h2>
+      <p class="lead">At round 12, the agent fixes a bug in Scrapy’s response logging. Before it finishes testing, its active context fills up.</p>
+      <div class="episode-body">
+        <div class="steps">
+          <div class="step-intro">A saved note becomes the agent’s test plan.</div>
+          <div class="case-nav" role="group" aria-label="Review steps of the Scrapy episode" hidden>
+            <button data-case="case-write" aria-controls="case-write" aria-pressed="true"><span>Round 18</span>Write the checkpoint</button>
+            <button data-case="case-read" aria-controls="case-read" aria-pressed="false"><span>Rounds 19 – 27</span>Read the note</button>
+            <button data-case="case-test" aria-controls="case-test" aria-pressed="false"><span>Round 30</span>Submit the patch</button>
+          </div>
+        </div>
+        <div class="workspace">
+          <article id="case-write" class="case-panel selected">
+            <h3><svg class="line-icon" aria-hidden="true"><use href="#doc"/></svg>.agent_memory/CONTINUATION.md</h3>
+            <pre><span><b>objective:</b> fix response logging</span>
+<span><b>evidence:</b> added _mqpush</span>
+<span>  in scrapy/core/scheduler.py</span>
+<span><b>tested:</b> no _mqpush error</span>
+<span><b>next:</b> run tests, confirm</span>
+<span>  logging, then submit</span></pre>
+            <p>The environment asks for a checkpoint. The agent writes the diagnosis and the checks it still needs to run.</p>
+          </article>
+          <article id="case-read" class="case-panel">
+            <h3><span class="prompt" aria-hidden="true">&gt;_</span> Fresh context</h3>
+            <pre><span><b>$</b> cat .agent_memory/CONTINUATION.md</span>
+<span><b>$</b> python test_spider.py</span>
+<span><b>$</b> python -m pytest tests/test_crawl.py -v</span></pre>
+            <p>The message history is gone. The note and test script are still on disk. Reading the note tells the agent which checks to run.</p>
+          </article>
+          <article id="case-test" class="case-panel">
+            <h3><span class="prompt" aria-hidden="true">&gt;_</span> Scrapy / Evaluation</h3>
+            <div class="pass"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/><path d="M17 30l9 9 18-19"/></svg>Hidden tests passed</div>
+            <p>Response logs appear in the crawl test. The agent submits the patch and earns the full task reward.</p>
+          </article>
+        </div>
+      </div>
+      <p class="caption">From a real training episode, shortened for readability. <a href="assets/paper.pdf#page=24">Read the full trace</a></p>
+      <details class="extra intervention" id="memory">
+        <summary>Do the saved contents matter?</summary>
+        <div class="memory-detail">
+          <h3>Erase the memory. Keep the files.</h3>
+          <p>For each eligible task, we continue from the same post-reset state. We leave the notes intact, empty the files, or substitute length-matched notes from another task in the same environment.</p>
+          <div class="intervention-body">
+            <div>
+              <div class="switch" role="group" aria-label="Choose saved content" hidden>
+                <button aria-pressed="false" data-mode="intact">Intact</button>
+                <button aria-pressed="true" data-mode="blank">Empty</button>
+                <button aria-pressed="false" data-mode="shuffle">Shuffled</button>
+              </div>
+              <div class="changes" aria-live="polite">
+                <p data-note="intact" hidden><strong>0.0 <small>pp</small></strong>The original files set the baseline for each task.</p>
+                <p data-note="blank"><strong>−14.1 <small>pp</small></strong>Average change when the saved content is erased.</p>
+                <p data-note="shuffle"><strong>−11.5 <small>pp</small></strong>Average change when content comes from another task.</p>
+              </div>
+            </div>
+            <figure class="deltas">
+              <div class="legend"><span>Empty</span><span>Shuffled</span></div>
+              <div class="delta-group"><h4>Shop</h4><div class="delta-row blank"><span class="sr">Empty </span><div class="bar-track" aria-hidden="true"><span style="width:98.0000%"></span></div><strong>−29.4</strong></div><div class="delta-row shuffle"><span class="sr">Shuffled </span><div class="bar-track" aria-hidden="true"><span style="width:48.0000%"></span></div><strong>−14.4</strong></div></div><div class="delta-group"><h4>Coding</h4><div class="delta-row blank"><span class="sr">Empty </span><div class="bar-track" aria-hidden="true"><span style="width:46.0000%"></span></div><strong>−13.8</strong></div><div class="delta-row shuffle"><span class="sr">Shuffled </span><div class="bar-track" aria-hidden="true"><span style="width:21.6667%"></span></div><strong>−6.5</strong></div></div><div class="delta-group"><h4>DeepResearch</h4><div class="delta-row blank"><span class="sr">Empty </span><div class="bar-track" aria-hidden="true"><span style="width:16.0000%"></span></div><strong>−4.8</strong></div><div class="delta-row shuffle"><span class="sr">Shuffled </span><div class="bar-track" aria-hidden="true"><span style="width:55.6667%"></span></div><strong>−16.7</strong></div></div><div class="delta-group"><h4>AutoResearch</h4><div class="delta-row blank"><span class="sr">Empty </span><div class="bar-track" aria-hidden="true"><span style="width:27.6667%"></span></div><strong>−8.3</strong></div><div class="delta-row shuffle"><span class="sr">Shuffled </span><div class="bar-track" aria-hidden="true"><span style="width:27.6667%"></span></div><strong>−8.3</strong></div></div>
+              <figcaption>Success change from intact memory in percentage points. The right edge marks zero.</figcaption>
+            </figure>
+          </div>
+          <p>In every environment, the agent does better with its own notes than with another task’s notes.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="results paper" id="evidence" aria-labelledby="results-title">
+    <div class="wrap">
+      <p class="kicker">Results &nbsp; / &nbsp; Qwen3.5-4B</p>
+      <h2 id="results-title">Bash file memory achieves<br> the highest average success.</h2>
+      <div class="score-layout">
+        <div>
+          <p class="big">54.4<span>%</span></p>
+          <p class="score-explainer">Average success on <strong>512 held-out tasks</strong>, 6.4 percentage points above CompactionRL, the strongest baseline.</p>
+          <p>With the same Qwen3.5-4B base and PPO budget, AgeMem’s dedicated tools reach <strong>25.3%</strong>. CAMG-RL leads by <strong>29.1 points</strong>.</p>
+        </div>
+        <figure class="main-plot">
+          <div class="chart-title">
+            <h3>Task success</h3>
+            <label hidden class="filter"><span class="sr">Select an environment</span>
+              <select id="environment">
+                <option value="4">Average</option><option value="0">Shop</option><option value="1">Coding</option>
+                <option value="2">DeepResearch</option><option value="3">AutoResearch</option>
+              </select>
+            </label>
+          </div>
+          <div class="bar-chart" role="list"><div class="bar-row blue" data-scores="[97.1,26.6,55.5,38.3,54.4]" role="listitem"><span class="bar-name">CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:54.4000%"></span></div><strong>54.4%</strong></div><div class="bar-row gray" data-scores="[97.5,19.5,50.8,24.2,48.0]" role="listitem"><span class="bar-name">CompactionRL</span><div class="bar-track" aria-hidden="true"><span style="width:48.0000%"></span></div><strong>48.0%</strong></div><div class="bar-row gray" data-scores="[16.7,26.6,28.1,29.7,25.3]" role="listitem"><span class="bar-name">AgeMem</span><div class="bar-track" aria-hidden="true"><span style="width:25.3000%"></span></div><strong>25.3%</strong></div><div class="bar-row gray" data-scores="[15.6,14.8,37.5,10.9,19.7]" role="listitem"><span class="bar-name">Mem0</span><div class="bar-track" aria-hidden="true"><span style="width:19.7000%"></span></div><strong>19.7%</strong></div><div class="bar-row gray" data-scores="[12.6,14.8,32.0,11.7,17.8]" role="listitem"><span class="bar-name">Letta Code</span><div class="bar-track" aria-hidden="true"><span style="width:17.8000%"></span></div><strong>17.8%</strong></div><div class="bar-row gray" data-scores="[11.6,10.9,36.7,10.2,17.4]" role="listitem"><span class="bar-name">Qwen3.5-4B</span><div class="bar-track" aria-hidden="true"><span style="width:17.4000%"></span></div><strong>17.4%</strong></div></div>
+          <figcaption id="chart-caption" aria-live="polite">Average across the four environments, weighted equally.</figcaption>
+        </figure>
+      </div>
+      <details class="extra"><summary>Compare all six methods by environment</summary><div class="table-scroll" role="region" aria-label="Task success (%)" tabindex="0"><table><caption>Task success (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Shop</th><th scope="col">Coding</th><th scope="col">DeepResearch</th><th scope="col">AutoResearch</th><th scope="col">Average</th></tr></thead><tbody><tr><th scope="row">Qwen3.5-4B</th><td>11.6</td><td>10.9</td><td>36.7</td><td>10.2</td><td>17.4</td></tr><tr><th scope="row">Mem0</th><td>15.6</td><td>14.8</td><td>37.5</td><td>10.9</td><td>19.7</td></tr><tr><th scope="row">Letta Code</th><td>12.6</td><td>14.8</td><td>32.0</td><td>11.7</td><td>17.8</td></tr><tr><th scope="row">CompactionRL</th><td>97.5</td><td>19.5</td><td>50.8</td><td>24.2</td><td>48.0</td></tr><tr><th scope="row">AgeMem</th><td>16.7</td><td>26.6</td><td>28.1</td><td>29.7</td><td>25.3</td></tr><tr class="trained"><th scope="row">CAMG-RL</th><td>97.1</td><td>26.6</td><td>55.5</td><td>38.3</td><td>54.4</td></tr></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section id="transfer" class="transfer paper" aria-labelledby="transfer-title">
+    <div class="wrap">
+      <p class="kicker">Transfer</p>
+      <h2 id="transfer-title">What carries over to new tasks?</h2>
+      <p class="lead">Both trained models solve more tasks than their respective Qwen3.5 base models on two external benchmarks.</p>
+      <div id="external" class="split external">
+        <figure><h3>SWE-bench Verified</h3><figcaption>Software engineering · task success (%)</figcaption><div class="pair-chart"><div class="pair-group"><h4>4B</h4><div class="pair-row gray"><span>Base model</span><div class="bar-track" aria-hidden="true"><span style="width:25.3333%"></span></div><strong>7.6</strong></div><div class="pair-row blue"><span>CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:52.6667%"></span></div><strong>15.8</strong></div></div><div class="pair-group"><h4>9B</h4><div class="pair-row gray"><span>Base model</span><div class="bar-track" aria-hidden="true"><span style="width:49.3333%"></span></div><strong>14.8</strong></div><div class="pair-row blue"><span>CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:92.0000%"></span></div><strong>27.6</strong></div></div></div></figure>
+        <figure><h3>MLE-bench Lite</h3><figcaption>Machine learning engineering · task success (%)</figcaption><div class="pair-chart"><div class="pair-group"><h4>4B</h4><div class="pair-row gray"><span>Base model</span><div class="bar-track" aria-hidden="true"><span style="width:0.0000%"></span></div><strong>0.0</strong></div><div class="pair-row blue"><span>CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:15.0000%"></span></div><strong>4.5</strong></div></div><div class="pair-group"><h4>9B</h4><div class="pair-row gray"><span>Base model</span><div class="bar-track" aria-hidden="true"><span style="width:15.0000%"></span></div><strong>4.5</strong></div><div class="pair-row blue"><span>CAMG-RL</span><div class="bar-track" aria-hidden="true"><span style="width:30.3333%"></span></div><strong>9.1</strong></div></div></div></figure>
+      </div>
+      <details class="extra"><summary>Can the policy use unfamiliar memory tools?</summary>
+        <div class="expanded split"><div><h3>Better memory with new tools</h3><p>The task-execution policy is held fixed. Only the policy reading and writing memory changes. Without further training, learned memory improves average success with both interfaces.</p></div>
+        <figure><div class="pair-chart"><div class="pair-group"><h4>Claude Code file tools</h4><div class="pair-row gray"><span>Before training</span><div class="bar-track" aria-hidden="true"><span style="width:53.0000%"></span></div><strong>15.9</strong></div><div class="pair-row blue"><span>Learned memory</span><div class="bar-track" aria-hidden="true"><span style="width:91.0000%"></span></div><strong>27.3</strong></div></div><div class="pair-group"><h4>AgeMem memory tools</h4><div class="pair-row gray"><span>Before training</span><div class="bar-track" aria-hidden="true"><span style="width:47.6667%"></span></div><strong>14.3</strong></div><div class="pair-row blue"><span>Learned memory</span><div class="bar-track" aria-hidden="true"><span style="width:69.0000%"></span></div><strong>20.7</strong></div></div></div><figcaption>Average task success (%)</figcaption></figure></div>
+      </details>
+      <details class="extra"><summary>What if the agent has a longer context?</summary>
+        <div class="expanded split"><div><h3>A smaller active context</h3><p>With 30,720 active tokens, CAMG-RL scores 5.2 points above the 262K system. The two systems use the same base model and PPO budget with different context-management strategies.</p></div>
+        <figure class="contexts"><div class="bar-chart" role="list"><div class="bar-row gray" data-scores="[90.6,21.9,49.2,35.2,49.2]" role="listitem"><span class="bar-name">262K + automatic compaction</span><div class="bar-track" aria-hidden="true"><span style="width:82.0000%"></span></div><strong>49.2%</strong></div><div class="bar-row blue" data-scores="[97.1,26.6,55.5,38.3,54.4]" role="listitem"><span class="bar-name">CAMG-RL (30,720 active tokens)</span><div class="bar-track" aria-hidden="true"><span style="width:90.6667%"></span></div><strong>54.4%</strong></div></div><figcaption>Average task success (%)</figcaption></figure></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="paper" class="resources dark" aria-labelledby="paper-title">
+    <div class="wrap">
+      <p class="kicker">Paper &amp; resources</p>
+      <h2 id="paper-title">Coding Agent Memory Post-training</h2>
+      <p class="subtitle">Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning</p>
+      <p class="paper-authors"><b>Lirui Luo</b> <span aria-hidden="true">·</span> <b>Kelong Mao</b> <span aria-hidden="true">·</span> <b>Heming Xia</b> <span aria-hidden="true">·</span> <b>Rongqing Li</b> <span aria-hidden="true">·</span> <b>Xinwei Yang</b> <span aria-hidden="true">·</span> <b>Luyu Chen</b> <span aria-hidden="true">·</span> <b>Kieran Wong</b> <span aria-hidden="true">·</span> <b>Yudong Guo</b> <span aria-hidden="true">·</span> <b>Xinrui Wang</b> <span aria-hidden="true">·</span> <b>Jiayin Zhu</b> <span aria-hidden="true">·</span> <b>Simiu Gu</b> <span aria-hidden="true">·</span> <b>Sulong Xu</b> <span aria-hidden="true">·</span> <b>Cong Fang</b></p>
+      <p>JD.com</p>
+      <div class="resources-list">
+        <a href="https://arxiv.org/abs/2609.34422">Paper <span>arXiv</span></a>
+        <a href="assets/slides/coding-agent-memory-post-training-slides.pdf">Slides <span>PDF</span></a>
+        <a href="assets/slides/coding-agent-memory-post-training-slides.pptx">Editable slides <span>PPTX</span></a>
+        <a href="https://github.com/jd-opensource/CodingAgentMemoryGym">Code <span>GitHub</span></a>
+      </div>
 <details class="citation"><summary>Cite this work</summary><pre id="citation-text">@article{luo2026coding,
   title={Coding Agent Memory Post-training: Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning},
   author={Luo, Lirui and Mao, Kelong and Xia, Heming and Li, Rongqing and Yang, Xinwei and Chen, Luyu and Wong, Kieran and Guo, Yudong and Wang, Xinrui and Zhu, Jiayin and Gu, Simiu and Xu, Sulong and Fang, Cong},
   journal={arXiv preprint arXiv:2609.34422},
   year={2026}
-}</pre><button type="button" id="copy-citation" class="button">Copy BibTeX</button><span id="copy-status" role="status" aria-live="polite"></span></details>
-<div class="related"><span class="tiny-label">EXPLORE NEXT</span><p><a href="https://liruiluo.github.io/agentmemorygym-v2/">CAMP-II ↗</a> brings file memory to on-policy distillation. <a href="https://huggingface.co/datasets/LiruiLuo/CAMG-II">Explore CAMG-II’s five-environment dataset ↗</a></p></div>
-</div></section>
+}</pre><button hidden type="button" id="copy-citation" class="button">Copy BibTeX</button><span id="copy-status" role="status" aria-live="polite"></span></details>
+      <aside>Related work &nbsp; <a href="https://liruiluo.github.io/agentmemorygym-v2/">CAMP-II</a> explores file memory through on-policy distillation. <a href="https://huggingface.co/datasets/LiruiLuo/CAMG-II">CAMG-II dataset</a></aside>
+    </div>
+  </section>
 </main>
-<footer class="wrap"><a class="brand" href="#top">CAMG<span class="brand-rl">-RL</span></a><p>Familiar operations. Learned memory. Longer-horizon work.</p></footer>
+<footer class="shell"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>CAMG-RL</a><a href="#top">Back to top</a></footer>
+<dialog id="player" aria-labelledby="film-title">
+  <div class="film-heading">
+    <h2 id="film-title">Why use Bash for memory?</h2>
+    <button type="button" id="close-film" autofocus aria-label="Close film"><svg viewBox="0 0 24 24" class="line-icon" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+  </div>
+  <video id="film" width="1440" height="810" controls playsinline preload="none" aria-label="CAMG-RL, a silent 42-second film with on-screen text">
+    <track kind="captions" label="English" srclang="en" src="assets/overview.vtt">
+  </video>
+  <div class="film-foot"><span>CAMG-RL &nbsp; / &nbsp; 0:42</span><a href="assets/camg-rl.mp4" download>Download MP4</a></div>
+</dialog>
 </body></html>

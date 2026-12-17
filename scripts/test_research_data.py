@@ -21,6 +21,35 @@ class ResearchTests(unittest.TestCase):
         text=assert_public_story(build())
         for key in ['Read. Write. Search. Revise.','Erase the memory.','A saved note becomes']:
             self.assertIn(key,text)
+    def test_memory_interface_is_the_main_story(self):
+        page=build()
+        hero=page.split('<section class="hero"',1)[1].split('</section>',1)[0]
+        for word in ['Bash','pre-trained','read and write files']:
+            self.assertIn(word,hero)
+        self.assertLess(page.index('id="idea"'),page.index('id="method"'))
+        self.assertLess(page.index('id="method"'),page.index('id="case"'))
+        prior=page.split('id="idea"',1)[1].split('</section>',1)[0]
+        self.assertIn('Why use Bash for memory?',prior)
+        self.assertNotIn('<details',prior)
+        for name,files,tools in self.d['prior']['rows']:
+            self.assertIn(name,prior)
+            for number in (files,tools):
+                self.assertIn(f'<strong>{number:.2f}</strong>',prior)
+        for rate in self.d['acquisition']['camg']:
+            self.assertIn(f'<strong>{rate:.1f}%</strong>',page)
+        self.assertIn('Required checkpoint writes do not count.',page)
+        self.assertIn('<details class="extra intervention" id="memory">',page)
+        self.assertNotIn('shuffled',hero.lower())
+    def test_film_and_motion_fallback(self):
+        page=build()
+        self.assertIn('href="assets/camg-rl.mp4"',page)
+        self.assertIn('poster="assets/memory.webp"',page)
+        self.assertNotIn(' autoplay',page)
+        self.assertIn('src="assets/overview.vtt"',page)
+        self.assertIn('datetime="PT42S"',page)
+    def test_tool_comparison_uses_same_base_results(self):
+        scores={row[0]:row[-1] for row in self.d['main']['rows']}
+        self.assertIn(f"+{scores['CAMG-RL']-scores['AgeMem']:.1f} pp",build())
     def test_hidden_line_breaks_keep_word_spacing(self):
         # Mobile hides selected br elements; adjacent words must still separate.
         self.assertNotRegex(build(), r'<br>(?=\S)')

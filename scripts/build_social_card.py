@@ -1,15 +1,44 @@
 #!/usr/bin/env python3
-from pathlib import Path
-from html import escape
-from playwright.sync_api import sync_playwright
-from research_data import load,stats,ROOT
+"""Generate the 1200x630 link preview with the site's exact title and scores."""
+import subprocess
+from PIL import Image, ImageDraw, ImageFont
+from research_data import load, stats, ROOT
+
+
+def face(size, weight=500):
+    font = ImageFont.truetype(str(ROOT / 'assets/fonts/inter-tight-latin.woff'), size)
+    font.set_variation_by_axes([weight])
+    return font
+
 
 def main():
-    d=load();k=stats(d)
-    html='''<html><style>*{box-sizing:border-box}body{margin:0;background:white;color:#17232d;font-family:Arial,sans-serif;width:1200px;height:630px;padding:62px 72px}.brand{font-size:23px;font-weight:700;color:#2066a4}h1{font-size:67px;line-height:1.04;letter-spacing:-3px;margin:37px 0 22px;font-weight:700}h1 span{color:#2066a4}p{font-size:22px;color:#586773;margin:0;line-height:1.5}.bottom{display:flex;align-items:end;justify-content:space-between;border-top:1px solid #dce3e8;margin-top:37px;padding-top:24px}.metric{font-size:38px;color:#2066a4;font-weight:bold}.metric small{font-size:16px;color:#586773;display:block;font-weight:normal;margin-top:5px}.link{font-size:17px;color:#586773}</style><body><div class="brand">CAMG-RL · Coding Agent Memory Post-training</div><h1>Teaching agents<br>to remember <span>with files.</span></h1><p>Familiar file operations. Learned long-horizon memory.</p><div class="bottom"><div class="metric">'''+k['MAIN_AVG']+'''%<small>average task success · 4 environments</small></div><div class="metric">+'''+k['MAIN_GAP']+''' pp<small>vs. CompactionRL · published result</small></div><div class="link">liruiluo.github.io/agentmemorygym</div></div></body></html>'''
-    with sync_playwright() as pw:
-        try:b=pw.chromium.launch(channel='chrome',headless=True)
-        except Exception:b=pw.chromium.launch(headless=True)
-        p=b.new_page(viewport={'width':1200,'height':630},device_scale_factor=1);p.set_content(html)
-        p.screenshot(path=str(ROOT/'assets/social-card.png'));b.close()
-if __name__=='__main__':main()
+    d = load()
+    k = stats(d)
+    w, h = 1200, 630
+    # Typeset over a frame from the web release using the same bundled font.
+    data = subprocess.check_output([
+        'ffmpeg', '-v', 'error', '-i', str(ROOT / 'assets/memory.mp4'), '-frames:v', '1',
+        '-vf', 'scale=778:630,pad=1200:630:422:0:color=0x050810',
+        '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])
+    frame = Image.frombytes('RGB', (w, h), data)
+    p = ImageDraw.Draw(frame)
+    white, ice = '#f7f9ff', '#abccff'
+    for n, color in enumerate([white, '#c8d0de', '#7f8a9c']):
+        x = 66 + n*10
+        p.polygon([(x,82),(x+14,52),(x+21,52),(x+7,82)],fill=color)
+    p.text((121,77),'CAMG-RL',font=face(28,620),anchor='ls',fill=white)
+    p.text((66,147),d['affiliation']+'    /    Why use Bash for memory?',font=face(20,460),fill=ice,anchor='ls')
+    title=d['project'].rsplit(' ',2)
+    for i,line in enumerate(title):
+        p.text((62,247+92*i),line,anchor='ls',font=face(86,510),fill=white)
+    p.line((66,488,564,488),fill='#354158',width=1)
+    scores={row[0]:row[-1] for row in d['main']['rows']}
+    gap=scores['CAMG-RL']-scores['AgeMem']
+    for x,metric,label in [(66,k['MAIN_AVG']+'%','average task success'),(330,f'+{gap:.1f} pp','vs. AgeMem tools')]:
+        p.text((x,546),metric,font=face(37,530),fill=white,anchor='ls')
+        p.text((x,578),label,font=face(20,420),fill=ice,anchor='ls')
+    frame.save(ROOT/'assets/social-card.png',optimize=True)
+
+
+if __name__=='__main__':
+    main()

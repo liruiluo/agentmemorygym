@@ -33,8 +33,25 @@ def run(url,out):
                 p.screenshot(path=str(out/f'full-{width}.png'),full_page=True)
                 # Element screenshots exclude the sticky header so evidence is not obscured.
                 p.add_style_tag(content='.topbar{position:relative!important}.case-nav{position:relative!important;top:auto!important}html{scroll-behavior:auto!important}')
-                for sid in ['evidence','idea','memory','transfer','case','paper']:
+                for sid in ['idea','method','case','evidence','transfer','paper']:
                     p.locator('#'+sid).screenshot(path=str(out/f'{sid}-{width}.png'))
+            assert not p.locator('#portrait').get_attribute('src'), 'Reduced motion started the loop'
+            assert not p.locator('#film').get_attribute('src'), 'Film loaded without a click'
+            assert not p.locator('#memory').evaluate('(el)=>el.open')
+            assert p.locator('.prior-plot .pair-row').count()==8
+            for col in ('0','1','2','3','4'):
+                p.locator('#environment').select_option(col)
+                assert p.evaluate("""idx => {
+                    const expected = new Map([...document.querySelectorAll('#evidence tbody tr')].map(
+                      tr=>[tr.cells[0].textContent,tr.cells[idx+1].textContent+'%']));
+                    return [...document.querySelectorAll('#evidence .bar-row')].every(el=>
+                      expected.get(el.querySelector('.bar-name').textContent) === el.querySelector('strong').textContent);
+                }""",int(col))
+            p.locator('#memory summary').click()
+            for mode in ['intact','shuffle','blank']:
+                p.locator('[data-mode="'+mode+'"]').click()
+                assert p.locator('[data-note="'+mode+'"]').is_visible()
+            p.locator('#memory').screenshot(path=str(out/f'memory-{width}.png'))
             # Expand all tables; they may scroll locally, never widen the page.
             p.locator('details').evaluate_all('(els)=>els.forEach(el=>el.open=true)')
             assert p.evaluate('document.documentElement.scrollWidth')<=width
